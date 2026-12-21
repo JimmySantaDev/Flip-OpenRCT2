@@ -1,8 +1,10 @@
 name: Release
-# Push a tag such as v1 to build the SD card zip and attach it to a release.
+# Publish a release on GitHub (for example v1): this builds the SD card zip
+# and attaches it to that release. Running the workflow by hand builds the
+# zip as a download on the run page instead.
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,11 +14,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 build.py --out "dist/${GITHUB_REPOSITORY#*/}.zip"
-      - if: startsWith(github.ref, 'refs/tags/')
+      - if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "dist/${GITHUB_REPOSITORY#*/}.zip" --title "$GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
-      - if: "!startsWith(github.ref, 'refs/tags/')"
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" "dist/${GITHUB_REPOSITORY#*/}.zip" --clobber --repo "$GITHUB_REPOSITORY"
+      - if: github.event_name != 'release'
         uses: actions/upload-artifact@v4
         with:
           name: sd-card-zip

@@ -1,0 +1,3 @@
+# How this port shows on the Flip's Ports list.
+# upstream launcher | name on the Flip | box art taken from the port
+OpenRCT2.sh | RollerCoaster Tycoon 2 | openrct2/screenshot.jpg
