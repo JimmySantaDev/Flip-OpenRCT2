@@ -1,0 +1,23 @@
+name: Release
+# Push a tag such as v1 to build the SD card zip and attach it to a release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 build.py --out "dist/${GITHUB_REPOSITORY#*/}.zip"
+      - if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "dist/${GITHUB_REPOSITORY#*/}.zip" --title "$GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
+      - if: "!startsWith(github.ref, 'refs/tags/')"
+        uses: actions/upload-artifact@v4
+        with:
+          name: sd-card-zip
+          path: dist/*.zip
